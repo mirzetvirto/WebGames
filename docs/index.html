@@ -3,53 +3,149 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Juegos Web - Por Mirzet Virto</title>
+    <title>Los juegos de Mirzet Virto</title>
+    <meta name="description" content="Juega gratis en el navegador a El Turno Maldito, un juego de terror en 3D, y a Tetris, Space Invaders y Snake." />
+    <meta name="theme-color" content="#0b0908" />
+    <meta property="og:title" content="Los juegos de Mirzet Virto" />
+    <meta property="og:description" content="Un restaurante de noche en 3D y tres clásicos, para jugar en el navegador." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mirzetvirto.github.io/WebGames/" />
+    <meta property="og:image" content="https://mirzetvirto.github.io/WebGames/img/turno-maldito.webp" />
+    <link rel="icon" href="img/icono.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/BowlbyOne-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <style>
-        body { margin: 0; font-family: Arial, sans-serif; background: #111; color: #eee; }
-        .wrapper { max-width: 900px; margin: 0 auto; padding: 24px; }
-        h1 { margin-bottom: 6px; }
-        p { color: #ccc; }
-        .card { background: #16181f; border: 1px solid #2b2f3d; border-radius: 14px; padding: 18px; margin: 14px 0; }
-        .card h2 { margin: 0 0 10px; }
-        .card p { margin: 0 0 12px; }
-        .button { display: inline-block; margin-right: 10px; padding: 10px 18px; border-radius: 9px; text-decoration: none; color: #fff; background: #2979ff; }
-        .button.secondary { background: #555; }
-        .hint { margin-top: 20px; font-size: 0.95rem; color: #aaa; }
+        @font-face { font-family: "Bowlby One"; src: url("fonts/BowlbyOne-Regular.ttf") format("truetype"); font-display: swap; }
+        @font-face { font-family: "Atkinson"; src: url("fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+        @font-face { font-family: "Atkinson"; src: url("fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+        /* Colores sacados del restaurante: el mostrador, la mesa de refrescos y la caja. */
+        :root {
+            --noche: #0b0908;
+            --rojo: #a5261f;
+            --crema: #f1e4c8;
+            --verde: #0f4a49;
+            --verde-hondo: #0a3636;
+            --caja: #7dff9b;
+            --margen: max(clamp(20px, 5vw, 80px), (100vw - 1360px) / 2);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--verde); color: var(--crema); font: 400 1.125rem/1.55 "Atkinson", system-ui, sans-serif; }
+        h1, h2, h3, p { margin: 0; }
+        h2, h3 { font-family: "Bowlby One", "Arial Black", sans-serif; font-weight: 400; }
+        a { color: inherit; }
+        :focus-visible { outline: 3px solid var(--caja); outline-offset: 4px; }
+
+        /* El restaurante */
+        .turno { position: relative; min-height: min(88svh, 900px); display: flex; flex-direction: column; background: var(--noche); overflow: hidden; }
+        .escena { position: absolute; inset: 0; }
+        .escena img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 60%; }
+        .escena .sin-ojos { opacity: 0; }
+        .escena::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(11 9 8 / .88) 0%, rgb(11 9 8 / .7) 34%, rgb(11 9 8 / 0) 58%); }
+        .autor { position: relative; padding: 24px var(--margen) 0; font-size: 1.125rem; font-weight: 700; }
+        .carta { position: relative; margin: auto 0; padding: 40px 20px 56px var(--margen); max-width: calc(520px + var(--margen)); }
+        .carta h2 { font-size: clamp(3rem, 6.6vw, 6rem); line-height: .98; text-wrap: balance; }
+        .carta p { margin-top: 20px; max-width: min(25em, 35vw); }
+        .carta .nota { font-size: 1rem; color: #cdbf9f; }
+        .jugar { display: inline-block; margin-top: 28px; padding: 14px 34px 15px; background: var(--rojo); color: #fff6e2; font-family: "Bowlby One", "Arial Black", sans-serif; font-size: 1.375rem; line-height: 1.2; text-decoration: none; border-radius: 6px; box-shadow: 0 5px 0 #5c100c; transition: transform .12s, box-shadow .12s, background .12s; }
+        .jugar:hover { background: #bd3027; }
+        .jugar:active { transform: translateY(4px); box-shadow: 0 1px 0 #5c100c; }
+
+        /* La luz falla y el cliente ya no tiene ojos. */
+        .turno.apagon .sin-ojos { animation: apagon 1.7s linear both; }
+        @keyframes apagon { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+        /* El toldo */
+        .toldo { height: 44px; background: repeating-linear-gradient(90deg, var(--rojo) 0 44px, var(--crema) 44px 88px); -webkit-mask: radial-gradient(circle at 22px 22px, #000 21.5px, transparent 22px) 0 0 / 44px 44px, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat; mask: radial-gradient(circle at 22px 22px, #000 21.5px, transparent 22px) 0 0 / 44px 44px, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat; }
+
+        /* Los clásicos */
+        .clasicos { padding: 56px var(--margen) 88px; }
+        .clasicos > h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
+        .clasicos > p { margin-top: 10px; }
+        .juegos { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 40px 32px; }
+        .juego { position: relative; display: flex; flex-direction: column; }
+        .pantalla { overflow: hidden; border-radius: 10px; background: #000; border: 8px solid var(--verde-hondo); transition: border-color .15s; }
+        .pantalla img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+        .juego h3 { margin-top: 18px; font-size: 1.625rem; line-height: 1.15; }
+        .juego h3 a { text-decoration: none; }
+        .juego h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+        .juego h3 a:focus-visible { outline: none; }
+        .juego h3 a:focus-visible::after { outline: 3px solid var(--caja); outline-offset: 6px; }
+        .juego p { margin-top: 6px; }
+        .juego:hover .pantalla, .juego:focus-within .pantalla { border-color: var(--crema); }
+        .juego:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+        .teclas { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 1rem; }
+        kbd { display: inline-block; min-width: 1.8em; padding: 0 .45em; margin-right: 3px; text-align: center; font: inherit; font-weight: 700; color: var(--verde-hondo); background: var(--crema); border-radius: 4px; }
+
+        footer { padding: 28px var(--margen); background: var(--verde-hondo); }
+
+        @media (max-width: 1000px) {
+            .turno { min-height: 0; }
+            .escena { position: relative; inset: auto; order: 1; height: clamp(240px, 56vw, 480px); }
+            .escena img { object-position: 74% 100%; }
+            .escena::after { background: linear-gradient(0deg, var(--noche) 0%, rgb(11 9 8 / 0) 30%); }
+            .autor { order: 0; padding: 16px var(--margen); }
+            .carta { order: 2; margin: 0; padding-top: 12px; }
+            .carta p { max-width: 25em; }
+            .clasicos { padding-top: 40px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .turno.apagon .sin-ojos { animation: none; }
+            .jugar, .pantalla { transition: none; }
+        }
     </style>
 </head>
 <body>
-    <div class="wrapper">
-        <h1>Juegos Web - Por Mirzet Virto</h1>
-        <p>Juega a mis juegos directamente en el navegador.</p>
-
-        <div class="card">
+    <header class="turno" id="turno">
+        <div class="escena">
+            <img src="img/turno-maldito.webp" width="1920" height="1055" alt="El mostrador de un restaurante a oscuras, con un cliente esperando al otro lado." />
+            <img class="sin-ojos" src="img/turno-maldito-sin-ojos.webp" width="1920" height="1055" alt="" />
+        </div>
+        <h1 class="autor">Los juegos de Mirzet Virto</h1>
+        <div class="carta">
             <h2>El Turno Maldito</h2>
-            <p>Un juego de terror en 3D: atiende un restaurante de noche, cocina los pedidos y sobrevive tres días.</p>
-            <p>Necesita ordenador, con teclado y ratón. La primera vez tarda un poco en cargar.</p>
-            <a class="button" href="turno-maldito/">Jugar en el navegador</a>
+            <p>Trabajas de noche en un restaurante. Cocina lo que te pidan, aguanta tres días y, si un cliente no tiene ojos, no le sirvas.</p>
+            <a class="jugar" id="jugar" href="turno-maldito/" aria-label="Jugar a El Turno Maldito">Jugar</a>
+            <p class="nota">Terror en 3D. Hace falta un ordenador con teclado y ratón. La primera vez descarga unos 15 MB.</p>
         </div>
+    </header>
+    <div class="toldo" aria-hidden="true"></div>
 
-        <div class="card">
-            <h2>Tetris</h2>
-            <p>Un Tetris con piezas, bombas especiales y puntaje.</p>
-            <a class="button" href="play.html?game=tetris">Jugar en el navegador</a>
-        </div>
+    <main class="clasicos">
+        <h2>Tres clásicos</h2>
+        <p>Cargan al momento. Se juegan con teclado.</p>
+        <ul class="juegos">
+            <li class="juego">
+                <div class="pantalla"><img src="img/tetris.webp" width="750" height="750" alt="" /></div>
+                <h3><a href="play.html?game=tetris">Tetris</a></h3>
+                <p>El de siempre, pero a veces cae una bomba que rompe todo lo que tiene cerca.</p>
+                <div class="teclas"><span><kbd>←</kbd><kbd>→</kbd> mover</span><span><kbd>↑</kbd> girar</span><span><kbd>↓</kbd> bajar</span></div>
+            </li>
+            <li class="juego">
+                <div class="pantalla"><img src="img/invaders.webp" width="750" height="750" alt="" /></div>
+                <h3><a href="play.html?game=invaders">Space Invaders</a></h3>
+                <p>Los marcianos bajan un poco más en cada pasada. Tienes cinco vidas para pararlos.</p>
+                <div class="teclas"><span><kbd>←</kbd><kbd>→</kbd> mover</span><span><kbd>Espacio</kbd> disparar</span></div>
+            </li>
+            <li class="juego">
+                <div class="pantalla"><img src="img/snake.webp" width="750" height="750" alt="" /></div>
+                <h3><a href="play.html?game=snake">Snake</a></h3>
+                <p>Come, crece y no te muerdas la cola. Cada cinco bocados, la serpiente va más rápido.</p>
+                <div class="teclas"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> girar</span><span><kbd>P</kbd> pausa</span></div>
+            </li>
+        </ul>
+    </main>
 
-        <div class="card">
-            <h2>Space Invaders</h2>
-            <p>Dispara a los invasores mientras esquivas sus proyectiles.</p>
-            <a class="button" href="play.html?game=invaders">Jugar en el navegador</a>
-        </div>
+    <footer>Hecho por Mirzet Virto. El código está en <a href="https://github.com/mirzetvirto/WebGames">GitHub</a>.</footer>
 
-        <div class="card">
-            <h2>Snake</h2>
-            <p>Juega la serpiente con velocidad creciente y pausa.</p>
-            <a class="button" href="play.html?game=snake">Jugar en el navegador</a>
-        </div>
-
-        <div class="hint">
-            Esta página puede publicarse gratis en GitHub Pages usando la carpeta <code>docs/</code>. Si quieres ejecutar los juegos originales de Pygame, usa el servidor local Flask en <code>app.py</code>.
-        </div>
-    </div>
+    <script>
+        // De vez en cuando falla la luz. También al acercarse al botón de jugar.
+        const turno = document.getElementById('turno');
+        const apagon = () => turno.classList.add('apagon');
+        turno.addEventListener('animationend', () => turno.classList.remove('apagon'));
+        document.getElementById('jugar').addEventListener('pointerenter', apagon);
+        document.getElementById('jugar').addEventListener('focus', apagon);
+        setTimeout(apagon, 4000);
+        setInterval(apagon, 20000);
+    </script>
 </body>
 </html>
