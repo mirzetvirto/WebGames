@@ -5,7 +5,7 @@ const GAMES = {
     },
     invaders: {
         title: 'Space Invaders',
-        description: 'Dispara a los invasores mientras esquivas sus proyectiles.',
+        description: 'Dispara a los invasores y recoge lo que cae: vidas, puntos dobles, escudo y armas. El escudo para las bombas amarillas, pero no las moradas.',
     },
     snake: {
         title: 'Snake',
@@ -42,7 +42,7 @@ function loadGame(gameKey) {
     ponerMandos(gameKey);
 
     const script = document.createElement('script');
-    script.src = `js/${gameKey}.js?v=3`;
+    script.src = `js/${gameKey}.js?v=4`;
     script.onload = () => {
         console.log(`${gameKey} cargado correctamente.`);
     };
