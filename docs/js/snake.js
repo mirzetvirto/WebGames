@@ -70,6 +70,7 @@ function activateSnakeMusic() {
     if (ctx.state === 'suspended') {
         ctx.resume()
             .then(() => {
+                if (snakeMusicStarted) return;
                 snakeMusicStarted = true;
                 scheduleSnakeTheme();
             })
@@ -150,7 +151,7 @@ function draw() {
         ctx.font = '32px Arial';
         ctx.fillText('Fin del juego', 190, 300);
         ctx.font = '20px Arial';
-        ctx.fillText('Pulsa R para reiniciar', 170, 340);
+        if (!window.TACTIL) ctx.fillText('Pulsa R para reiniciar', 170, 340);
     }
 }
 

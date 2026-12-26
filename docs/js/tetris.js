@@ -80,6 +80,7 @@ function activateMusic() {
     if (audioContext.state === 'suspended') {
         audioContext.resume()
             .then(() => {
+                if (musicStarted) return;
                 musicStarted = true;
                 scheduleThemeLoop();
             })
@@ -95,6 +96,7 @@ function activateMusic() {
 activateMusic();
 window.addEventListener('keydown', activateMusic, { once: true });
 window.addEventListener('click', activateMusic, { once: true });
+window.addEventListener('pointerup', activateMusic, { once: true });
 
 const COLORS = [
     '#000', '#2cefff', '#0000ff', '#ff9f00', '#ffff00', '#00ff00', '#8a2be2', '#ff0000', '#ffaa00'
@@ -248,10 +250,12 @@ function draw() {
     ctx.fillStyle = '#eee';
     ctx.font = '18px Arial';
     ctx.fillText(`Puntaje: ${score}`, COLS * CELL + 10, 30);
+    if (!window.TACTIL) {
     ctx.fillText('Controles:', COLS * CELL + 10, 70);
     ctx.fillText('← → desplazamiento', COLS * CELL + 10, 100);
     ctx.fillText('↑ rotar', COLS * CELL + 10, 130);
     ctx.fillText('↓ bajar rápido', COLS * CELL + 10, 160);
+    }
     if (gameOver) {
         ctx.fillStyle = '#ff5555';
         ctx.font = '24px Arial';

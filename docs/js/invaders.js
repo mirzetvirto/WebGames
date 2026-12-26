@@ -21,6 +21,8 @@ let alienSpeed = 0.8;
 let score = 0;
 let gameOver = false;
 let lastTime = 0;
+const STEP = 1000 / 60;
+let pending = 0;
 let lastShotTime = 0;
 let spaceHeld = false;
 const keys = {};
@@ -104,14 +106,14 @@ function draw() {
     ctx.font = '18px Arial';
     ctx.fillText(`Puntos: ${score}`, 16, 28);
     ctx.fillText(`Vidas: ${player.lives}`, 16, 52);
-    ctx.fillText('Flechas: mover, Espacio: disparar', 16, 76);
+    if (!window.TACTIL) ctx.fillText('Flechas: mover, Espacio: disparar', 16, 76);
 
     if (gameOver) {
         ctx.fillStyle = '#ff5555';
         ctx.font = '32px Arial';
         ctx.fillText('GAME OVER', 220, 300);
         ctx.font = '20px Arial';
-        ctx.fillText('Presiona R para reiniciar', 190, 340);
+        if (!window.TACTIL) ctx.fillText('Presiona R para reiniciar', 190, 340);
     }
 }
 
@@ -189,9 +191,13 @@ function update(delta) {
 
 function gameLoop(timestamp) {
     if (!lastTime) lastTime = timestamp;
-    const delta = timestamp - lastTime;
+    // Siempre 60 pasos por segundo: en pantallas de 120 Hz iba al doble de velocidad.
+    pending = Math.min(100, pending + timestamp - lastTime);
     lastTime = timestamp;
-    update(delta);
+    while (pending >= STEP - 1) {
+        pending -= STEP;
+        update(STEP);
+    }
     draw();
     requestAnimationFrame(gameLoop);
 }

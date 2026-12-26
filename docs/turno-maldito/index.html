@@ -95,11 +95,45 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+		<style>
+#gira { display: none; }
+@media (pointer: coarse) and (orientation: portrait) {
+	#gira { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; position: fixed; inset: 0; z-index: 10; padding: 2rem; box-sizing: border-box; background: #14100f; color: #f4ead7; font: 1.2rem/1.5 'Noto Sans', Arial, sans-serif; text-align: center; }
+	#gira strong { font-size: 1.7rem; color: #f0c878; }
+	#gira a { color: #f0c878; padding: .8rem; }
+}
+		</style>
+		<script>
+// Solo en móviles y tabletas: pantalla completa apaisada y pausa al cambiar de aplicación.
+if (matchMedia('(pointer: coarse)').matches) {
+	const audios = [];
+	const Contexto = window.AudioContext || window.webkitAudioContext;
+	if (Contexto) window.AudioContext = class extends Contexto {
+		constructor(...opciones) { super(...opciones); audios.push(this); }
+	};
+	document.addEventListener('visibilitychange', () => {
+		if (document.hidden && window.turnoPausa) window.turnoPausa();
+		audios.forEach(audio => (document.hidden ? audio.suspend() : audio.resume()).catch(() => {}));
+	});
+	document.addEventListener('pointerup', async () => {
+		try {
+			await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+			await screen.orientation.lock('landscape');
+		} catch (error) { /* El iPhone no lo permite: se juega igual, girándolo a mano. */ }
+	}, { once: true, capture: true });
+}
+		</script>
 	</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
+
+		<div id="gira">
+			<strong>Gira el móvil</strong>
+			<span>El Turno Maldito se juega en horizontal.</span>
+			<a href="../index.html">Volver a la web</a>
+		</div>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -113,7 +147,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5118832,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5129516,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

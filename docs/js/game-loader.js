@@ -39,8 +39,10 @@ function loadGame(gameKey) {
     document.getElementById('gameTitle').textContent = game.title;
     document.getElementById('gameDescription').textContent = game.description;
 
+    ponerMandos(gameKey);
+
     const script = document.createElement('script');
-    script.src = `js/${gameKey}.js?v=2`;
+    script.src = `js/${gameKey}.js?v=3`;
     script.onload = () => {
         console.log(`${gameKey} cargado correctamente.`);
     };

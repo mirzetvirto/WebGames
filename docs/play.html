@@ -15,6 +15,32 @@
         .message { background: #200; border: 1px solid #441; padding: 16px; border-radius: 12px; margin: 18px 0; }
         .hint { margin-top: 16px; color: #aaa; }
         canvas { display: block; margin: 0 auto; border: 2px solid #333; border-radius: 12px; background: #000; }
+        .otra[hidden] { display: none; }
+
+        /* Móviles y tabletas: el juego arriba y los botones a mano. */
+        .tactil { overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .tactil .container { --mando: clamp(56px, 18vw, 84px); position: fixed; inset: 0; max-width: none; padding: 8px max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); box-sizing: border-box; display: grid; gap: 10px; grid-template: "barra barra" auto "juego juego" minmax(0, 1fr) "izq der" auto / 1fr 1fr; touch-action: none; }
+        .tactil .toolbar { grid-area: barra; margin: 4px 0 0; }
+        .tactil .toolbar a { display: inline-block; font-size: 16px; }
+        .tactil h1, .tactil .info, .tactil .hint { display: none; }
+        .tactil #gameContainer { grid-area: juego; position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .tactil canvas { max-width: 100%; max-height: 100%; box-sizing: border-box; object-fit: contain; }
+        .mandos { display: flex; gap: 10px; align-items: center; }
+        .mandos.izquierda { grid-area: izq; }
+        .mandos.derecha { grid-area: der; justify-content: flex-end; }
+        .mando { flex: 0 1 var(--mando); min-width: 0; height: var(--mando); padding: 0; font: 700 30px Arial, sans-serif; color: #eee; background: #17203c; border: 2px solid #2d6cd2; border-radius: 16px; touch-action: none; -webkit-tap-highlight-color: transparent; }
+        .mando.grande { flex-basis: calc(var(--mando) * 1.7); font-size: 20px; }
+        .mando.texto { font-size: 15px; }
+        .mando.pulsado { background: #2d6cd2; }
+        .otra { position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%); padding: 16px 28px; font: 700 20px Arial, sans-serif; white-space: nowrap; color: #111; background: #ffd45e; border: 0; border-radius: 12px; }
+        @media (orientation: landscape) {
+            .tactil .container { grid-template: "barra juego hueco" auto "izq juego der" minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr); }
+            .tactil .container { --mando: clamp(48px, 9vw, 84px); }
+            .tactil #gameContainer { height: calc(100dvh - 24px); }
+            .tactil canvas { height: 100%; width: auto; }
+            .mandos { align-self: end; flex-wrap: wrap; }
+            .mando { flex: 0 0 var(--mando); }
+        }
     </style>
 </head>
 <body>
@@ -30,6 +56,7 @@
         <div id="invalidMessage" class="message" style="display:none;"></div>
         <p class="hint">Presiona las teclas mostradas en pantalla para jugar.</p>
     </div>
-    <script src="js/game-loader.js?v=2"></script>
+    <script src="js/touch.js?v=1"></script>
+    <script src="js/game-loader.js?v=3"></script>
 </body>
 </html>
