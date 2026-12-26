@@ -42,7 +42,7 @@ function loadGame(gameKey) {
     ponerMandos(gameKey);
 
     const script = document.createElement('script');
-    script.src = `js/${gameKey}.js?v=5`;
+    script.src = `js/${gameKey}.js?v=6`;
     script.onload = () => {
         console.log(`${gameKey} cargado correctamente.`);
     };
