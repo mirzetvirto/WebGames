@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Los juegos de Mirzet Virto</title>
-    <meta name="description" content="Juega gratis en el navegador a El Turno Maldito, un juego de terror en 3D, y a Tetris, Space Invaders y Snake." />
+    <meta name="description" content="Juega gratis en el navegador a El Turno Maldito, un juego de terror en 3D, a Simulador de Asesino, un juego de mafia, y a Tetris, Space Invaders y Snake." />
     <meta name="google-site-verification" content="SPsHjNQvoFpEwFmnM-U3jakRD9j_1Hh6QLh4jQIBLCs" />
     <link rel="canonical" href="https://mirzetvirto.github.io/WebGames/" />
     <meta name="theme-color" content="#0b0908" />
     <meta property="og:title" content="Los juegos de Mirzet Virto" />
-    <meta property="og:description" content="Un restaurante de noche en 3D y tres clásicos, para jugar en el navegador." />
+    <meta property="og:description" content="Un restaurante de noche, una ciudad de mafiosos y tres clásicos, para jugar en el navegador." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mirzetvirto.github.io/WebGames/" />
     <meta property="og:image" content="https://mirzetvirto.github.io/WebGames/img/turno-maldito.webp?v=2" />
@@ -59,6 +59,12 @@
         /* El toldo */
         .toldo { height: 44px; background: repeating-linear-gradient(90deg, var(--rojo) 0 44px, var(--crema) 44px 88px); -webkit-mask: radial-gradient(circle at 22px 22px, #000 21.5px, transparent 22px) 0 0 / 44px 44px, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat; mask: radial-gradient(circle at 22px 22px, #000 21.5px, transparent 22px) 0 0 / 44px 44px, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat; }
 
+        /* La ciudad: se ve por debajo del toldo del restaurante. */
+        .toldo { position: relative; z-index: 1; margin-bottom: -44px; }
+        .ciudad { position: relative; min-height: min(76svh, 760px); display: flex; background: var(--noche); overflow: hidden; }
+        .ciudad .escena img { object-position: 80% 45%; }
+        .ciudad .carta { padding-top: 88px; }
+
         /* Los clásicos */
         .clasicos { padding: 56px var(--margen) 88px; }
         .clasicos > h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
@@ -82,12 +88,16 @@
         footer { padding: 28px var(--margen); background: var(--verde-hondo); }
 
         @media (max-width: 1000px) {
-            .turno { min-height: 0; }
+            .turno, .ciudad { min-height: 0; }
+            .ciudad { flex-direction: column; }
             .escena { position: relative; inset: auto; order: 1; height: clamp(240px, 56vw, 480px); }
             .escena img { object-position: 74% 100%; }
             .escena::after { background: linear-gradient(0deg, var(--noche) 0%, rgb(11 9 8 / 0) 30%); }
             .autor { order: 0; padding: 16px var(--margen); }
+            .ciudad .escena { order: 0; }
+            .ciudad .escena img { object-position: 80% 50%; }
             .carta { order: 2; margin: 0; padding-top: 12px; }
+            .ciudad .carta { padding-top: 12px; }
             .carta p { max-width: 25em; }
             .clasicos { padding-top: 40px; }
         }
@@ -113,7 +123,20 @@
     </header>
     <div class="toldo" aria-hidden="true"></div>
 
-    <main class="clasicos">
+    <main>
+    <section class="ciudad">
+        <div class="escena">
+            <img src="img/simulador.webp" width="1920" height="1055" loading="lazy" alt="Una calle mojada de noche, vista en primera persona con una pistola en la mano, delante de la Trattoria da Aurelio." />
+        </div>
+        <div class="carta">
+            <h2>Simulador de Asesino</h2>
+            <p>Empiezas de recadero en la mafia. Cumple los encargos de Don Aurelio, roba bancos y quítales los barrios a los clanes.</p>
+            <a class="jugar" href="simulador-de-asesino/" aria-label="Jugar a Simulador de Asesino">Jugar</a>
+            <p class="nota">Acción en 3D, con disparos y sangre. Solo para ordenador, con teclado y ratón. La primera vez descarga unos 15 MB. La partida se guarda en tu navegador.</p>
+        </div>
+    </section>
+
+    <div class="clasicos">
         <h2>Tres clásicos</h2>
         <p>Cargan al momento. Se juegan con teclado o, en el móvil, con botones en la pantalla.</p>
         <ul class="juegos">
@@ -136,9 +159,10 @@
                 <div class="teclas"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> girar</span><span><kbd>P</kbd> pausa</span></div>
             </li>
         </ul>
+    </div>
     </main>
 
-    <footer>Hecho por Mirzet Virto. El código está en <a href="https://github.com/mirzetvirto/WebGames">GitHub</a>. Los clientes de El Turno Maldito son personas de <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="turno-maldito/LICENSE-clientes.txt">licencia MIT</a>).</footer>
+    <footer>Hecho por Mirzet Virto. El código está en <a href="https://github.com/mirzetvirto/WebGames">GitHub</a>. Los clientes de El Turno Maldito son personas de <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> (<a href="turno-maldito/LICENSE-clientes.txt">licencia MIT</a>). Las armas de Simulador de Asesino son de <a href="https://quaternius.com">Quaternius</a>.</footer>
 
     <script>
         // De vez en cuando falla la luz. También al acercarse al botón de jugar.
