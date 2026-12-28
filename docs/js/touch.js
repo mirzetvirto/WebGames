@@ -1,4 +1,4 @@
-// Controles táctiles de los tres clásicos. Cada botón hace de tecla, así los juegos no cambian.
+// Controles táctiles de los clásicos. Cada botón hace de tecla, así los juegos no cambian.
 window.TACTIL = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('tactil');
 
 const MANDOS = {
@@ -17,7 +17,23 @@ const MANDOS = {
         derecha: [['↑', 'ArrowUp', 'Arriba'], ['↓', 'ArrowDown', 'Abajo'], ['Pausa', 'p', 'Pausa', 'texto']],
         repetir: {},
     },
+    comecocos: {
+        izquierda: [['←', 'ArrowLeft', 'Izquierda'], ['→', 'ArrowRight', 'Derecha']],
+        derecha: [['↑', 'ArrowUp', 'Arriba'], ['↓', 'ArrowDown', 'Abajo'], ['Pausa', 'p', 'Pausa', 'texto']],
+        repetir: {},
+    },
+    breakout: {
+        izquierda: [['←', 'ArrowLeft', 'Mover a la izquierda'], ['→', 'ArrowRight', 'Mover a la derecha']],
+        derecha: [['Lanzar', ' ', 'Lanzar la bola', 'texto'], ['Pausa', 'p', 'Pausa', 'texto']],
+        repetir: {},
+    },
+    asteroids: {
+        izquierda: [['←', 'ArrowLeft', 'Girar a la izquierda'], ['→', 'ArrowRight', 'Girar a la derecha']],
+        derecha: [['Motor', 'ArrowUp', 'Encender el motor', 'texto'], ['Fuego', ' ', 'Disparar', 'texto'], ['Pausa', 'p', 'Pausa', 'texto']],
+        repetir: {},
+    },
 };
+
 
 function tecla(tipo, key) {
     window.dispatchEvent(new KeyboardEvent(tipo, { key, code: key === ' ' ? 'Space' : key, bubbles: true, cancelable: true }));
@@ -77,8 +93,8 @@ function ponerMandos(juego) {
     document.getElementById('gameContainer').appendChild(otra);
     setInterval(() => { otra.hidden = !(typeof gameOver !== 'undefined' && gameOver); }, 150);
 
-    // En Snake también vale deslizar el dedo.
-    if (juego === 'snake') {
+    // En Snake y Comecocos también vale deslizar el dedo.
+    if (juego === 'snake' || juego === 'comecocos') {
         const zona = document.getElementById('gameContainer');
         let desde = null;
         zona.addEventListener('pointerdown', e => { desde = [e.clientX, e.clientY]; });

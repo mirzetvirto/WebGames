@@ -11,7 +11,23 @@ const GAMES = {
         title: 'Snake',
         description: 'Juega la serpiente con velocidad creciente y pausa.',
     },
+    comecocos: {
+        title: 'Comecocos',
+        description: 'Cómete todos los cocos sin que te pillen los fantasmas. Con un coco grande te los puedes comer tú, y el copo de hielo los congela.',
+        arcade: true,
+    },
+    breakout: {
+        title: 'Breakout',
+        description: 'Rompe todos los ladrillos sin que se caiga la bola. Los de rayas naranjas explotan y algunos sueltan mejoras.',
+        arcade: true,
+    },
+    asteroids: {
+        title: 'Asteroids',
+        description: 'Rompe las rocas en trozos cada vez más pequeños y vigila el platillo. Recoge escudos y el disparo triple.',
+        arcade: true,
+    },
 };
+
 
 function getQueryParam(name) {
     const params = new URLSearchParams(window.location.search);
@@ -42,14 +58,23 @@ function loadGame(gameKey) {
     ponerMandos(gameKey);
 
     const script = document.createElement('script');
-    script.src = `js/${gameKey}.js?v=6`;
+    script.src = `js/${gameKey}.js?v=7`;
     script.onload = () => {
         console.log(`${gameKey} cargado correctamente.`);
     };
     script.onerror = () => {
         showInvalidGame('No se pudo cargar el juego. Comprueba que el archivo js exista en el directorio.');
     };
-    document.body.appendChild(script);
+    if (game.arcade) {
+        // Primero la parte común de los juegos nuevos.
+        const base = document.createElement('script');
+        base.src = 'js/arcade.js?v=1';
+        base.onload = () => document.body.appendChild(script);
+        base.onerror = script.onerror;
+        document.body.appendChild(base);
+    } else {
+        document.body.appendChild(script);
+    }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
