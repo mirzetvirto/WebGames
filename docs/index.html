@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Los juegos de Mirzet Virto</title>
-    <meta name="description" content="Juega gratis en el navegador a El Turno Maldito, un juego de terror en 3D, a Simulador de Asesino, un juego de mafia, a Siguiente alma, donde decides el destino de los muertos, y a clásicos como Tetris, Space Invaders, Snake, Comecocos, Breakout y Asteroids." />
+    <meta name="description" content="Juega gratis en el navegador a El Turno Maldito, un juego de terror en 3D, a Simulador de Asesino, un juego de mafia, a Siguiente alma, donde decides el destino de los muertos, a Explora!, de supervivencia en otra dimensión, y a clásicos como Tetris, Space Invaders, Snake, Comecocos, Breakout y Asteroids." />
     <meta name="google-site-verification" content="SPsHjNQvoFpEwFmnM-U3jakRD9j_1Hh6QLh4jQIBLCs" />
     <link rel="canonical" href="https://mirzetvirto.github.io/WebGames/" />
     <meta name="theme-color" content="#0b0908" />
     <meta property="og:title" content="Los juegos de Mirzet Virto" />
-    <meta property="og:description" content="Un restaurante de noche, una ciudad de mafiosos, la oficina de los muertos y seis clásicos, para jugar en el navegador." />
+    <meta property="og:description" content="Un restaurante de noche, una ciudad de mafiosos, la oficina de los muertos, otra dimensión y seis clásicos, para jugar en el navegador." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mirzetvirto.github.io/WebGames/" />
     <meta property="og:image" content="https://mirzetvirto.github.io/WebGames/img/turno-maldito.webp?v=2" />
@@ -71,6 +71,11 @@
         .oficina .escena::after { background: linear-gradient(270deg, rgb(23 22 20 / .97) 0%, rgb(23 22 20 / .95) calc(520px + var(--margen)), rgb(23 22 20 / 0) calc(740px + var(--margen))); }
         .oficina .carta { padding: 56px var(--margen) 56px 20px; }
 
+        /* La otra dimensión: el planeta queda a la derecha y el texto a la izquierda. */
+        .explora { position: relative; min-height: min(76svh, 760px); display: flex; background: #0c2226; overflow: hidden; }
+        .explora .escena img { object-position: 60% 35%; }
+        .explora .escena::after { background: linear-gradient(90deg, rgb(12 34 38 / .94) 0%, rgb(12 34 38 / .84) calc(400px + var(--margen)), rgb(12 34 38 / 0) calc(600px + var(--margen))); }
+
         /* Los clásicos */
         .clasicos { padding: 56px var(--margen) 88px; }
         .clasicos > h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; }
@@ -105,6 +110,9 @@
             .carta { order: 2; margin: 0; padding-top: 12px; }
             .ciudad .carta { padding-top: 12px; }
             .carta p { max-width: 25em; }
+            .explora { min-height: 0; flex-direction: column; }
+            .explora .escena { order: 0; }
+            .explora .escena::after { background: linear-gradient(0deg, #0c2226 0%, rgb(12 34 38 / 0) 30%); }
             .oficina { min-height: 0; flex-direction: column; justify-content: flex-start; }
             .oficina .escena { order: 0; }
             .oficina .escena::after { background: linear-gradient(0deg, #171614 0%, rgb(23 22 20 / 0) 30%); }
@@ -155,6 +163,18 @@
             <p>Has muerto y te han dado trabajo. Revisa los papeles de cada alma, busca lo que no cuadra y sella: cielo o infierno.</p>
             <a class="jugar" href="siguiente-alma/" aria-label="Jugar a Siguiente alma">Jugar</a>
             <p class="nota">Historia con papeles y sellos, en cuatro días. Se juega con el ratón o, en el móvil en horizontal, con el dedo. La primera vez descarga unos 10 MB. La partida se guarda en tu navegador.</p>
+        </div>
+    </section>
+
+    <section class="explora">
+        <div class="escena">
+            <img src="img/explora.webp" width="1920" height="1055" loading="lazy" alt="Una pradera verde con setas gigantes azules y árboles rosas. En el cielo hay un planeta con anillos y, al fondo, una montaña nevada." />
+        </div>
+        <div class="carta">
+            <h2>Explora!</h2>
+            <p>El portal ha reventado y estás en otra dimensión. Fabrica herramientas, haz amigos con más patas de lo normal y vence al Guardián para volver a casa.</p>
+            <a class="jugar" href="explora/" aria-label="Jugar a Explora!">Jugar</a>
+            <p class="nota">Supervivencia en 3D. Solo para ordenador, con teclado y ratón. La primera vez descarga unos 10 MB. La partida se guarda en tu navegador en las hogueras.</p>
         </div>
     </section>
 
