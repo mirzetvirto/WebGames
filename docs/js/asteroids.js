@@ -1,7 +1,17 @@
 const SIZE = 700;
 // Radio, velocidad y puntos de las rocas: pequeña, mediana y grande.
 const ROCKS = [null, { radius: 15, speed: 105, points: 100 }, { radius: 28, speed: 75, points: 50 }, { radius: 50, speed: 48, points: 20 }];
-const PICKUPS = { escudo: { color: '#6fdcff', text: 'Escudo' }, triple: { color: '#ffd93d', text: 'Disparo triple' } };
+// weight: cuánto sale cada mejora respecto a las otras.
+const PICKUPS = {
+    escudo: { color: '#6fdcff', text: 'Escudo', weight: 24 },
+    triple: { color: '#ffd93d', text: 'Disparo triple', weight: 22 },
+    rapido: { color: '#ff8a3a', text: 'Disparo rápido', weight: 22 },
+    lento: { color: '#c17bff', text: 'Rocas lentas', weight: 15 },
+    bomba: { color: '#ff5d6c', text: '¡Bomba!', weight: 11 },
+    vida: { color: '#6fdc5a', text: '+1 vida', weight: 6 },
+};
+// Probabilidad de soltar una mejora al romper una roca pequeña, mediana o grande.
+const DROP_CHANCE = [0, 0.22, 0.14, 0.08];
 
 let ship = null;
 let rocks = [];
@@ -13,6 +23,7 @@ let ufoWait = 20;
 let respawn = 0;
 let nextWave = 0;
 let nextLife = 5000;
+let slow = 0;
 
 const wrap = thing => {
     thing.x = (thing.x + SIZE) % SIZE;
@@ -84,12 +95,12 @@ function wave() {
 }
 
 function newShip() {
-    ship = { x: SIZE / 2, y: SIZE / 2, vx: 0, vy: 0, angle: -Math.PI / 2, safe: 2.5, shield: 0, triple: 0, wait: 0, thrust: false };
+    ship = { x: SIZE / 2, y: SIZE / 2, vx: 0, vy: 0, angle: -Math.PI / 2, safe: 2.5, shield: 0, triple: 0, rapid: 0, wait: 0, thrust: false };
 }
 
 function shoot() {
-    if (!ship || ship.wait > 0 || shots.length > 14) return;
-    ship.wait = 0.19;
+    if (!ship || ship.wait > 0 || shots.length > 36) return;
+    ship.wait = ship.rapid > 0 ? 0.09 : 0.19;
     for (const turn of ship.triple > 0 ? [-0.2, 0, 0.2] : [0]) {
         const x = Math.cos(ship.angle + turn);
         const y = Math.sin(ship.angle + turn);
@@ -109,15 +120,46 @@ function gain(points, x, y) {
     }
 }
 
+function dropPickup(x, y) {
+    if (pickups.length >= 4) return;
+    const kinds = Object.keys(PICKUPS);
+    let roll = Math.random() * kinds.reduce((sum, kind) => sum + PICKUPS[kind].weight, 0);
+    const kind = kinds.find(name => (roll -= PICKUPS[name].weight) < 0) || 'escudo';
+    pickups.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: (Math.random() - 0.5) * 50, kind, left: 11 });
+}
+
+function breakUfo() {
+    burst(ufo.x, ufo.y, '#8dff9a', 30, 220);
+    boom(0.5, 0.2, 1100);
+    gain(300, ufo.x, ufo.y);
+    dropPickup(Math.min(SIZE - 20, Math.max(20, ufo.x)), ufo.y);
+    ufo = null;
+}
+
+function takePickup(kind) {
+    if (kind === 'escudo') ship.shield = 1;
+    if (kind === 'triple') ship.triple = 12;
+    if (kind === 'rapido') ship.rapid = 12;
+    if (kind === 'lento') slow = 8;
+    if (kind === 'vida') lives += 1;
+    if (kind === 'bomba') {
+        // Rompe a la vez todas las rocas que hay ahora, y el platillo.
+        enemyShots = [];
+        [...rocks].forEach(rock => breakRock(rock));
+        if (ufo) breakUfo();
+        ship.safe = Math.max(ship.safe, 1.2);
+        boom(0.8, 0.3, 600);
+    }
+}
+
 function breakRock(rock, byPlayer = true) {
     rocks.splice(rocks.indexOf(rock), 1);
     burst(rock.x, rock.y, '#c9b8a6', 6 + rock.size * 5, 80 + rock.size * 40);
     boom(0.15 + rock.size * 0.12, 0.1 + rock.size * 0.04, 1500 - rock.size * 380);
     if (byPlayer) gain(ROCKS[rock.size].points, rock.x, rock.y);
+    if (byPlayer && Math.random() < DROP_CHANCE[rock.size]) dropPickup(rock.x, rock.y);
     if (rock.size > 1) {
         rocks.push(makeRock(rock.size - 1, rock.x, rock.y), makeRock(rock.size - 1, rock.x, rock.y));
-    } else if (byPlayer && Math.random() < 0.13) {
-        pickups.push({ x: rock.x, y: rock.y, vx: rock.vx * 0.3, vy: rock.vy * 0.3, kind: Math.random() < 0.5 ? 'escudo' : 'triple', left: 9 });
     }
 }
 
@@ -149,6 +191,7 @@ function stepShip(delta) {
     ship.wait -= delta;
     ship.safe = Math.max(0, ship.safe - delta);
     ship.triple = Math.max(0, ship.triple - delta);
+    ship.rapid = Math.max(0, ship.rapid - delta);
     const side = (held.ArrowRight || held.d ? 1 : 0) - (held.ArrowLeft || held.a ? 1 : 0);
     ship.angle += side * 4.3 * delta;
     ship.thrust = Boolean(held.ArrowUp || held.w);
@@ -198,10 +241,12 @@ function step(delta) {
     stepShip(delta);
     if (gameOver) return;
     stepUfo(delta);
+    slow = Math.max(0, slow - delta);
+    const pace = delta * (slow > 0 ? 0.35 : 1);
     for (const rock of rocks) {
-        rock.x += rock.vx * delta;
-        rock.y += rock.vy * delta;
-        rock.turn += rock.spin * delta;
+        rock.x += rock.vx * pace;
+        rock.y += rock.vy * pace;
+        rock.turn += rock.spin * pace;
         wrap(rock);
     }
     for (const list of [shots, enemyShots]) {
@@ -219,10 +264,7 @@ function step(delta) {
         if (rock) {
             breakRock(rock);
         } else if (ufo && Math.hypot(ufo.x - shots[i].x, ufo.y - shots[i].y) < 22) {
-            burst(ufo.x, ufo.y, '#8dff9a', 30, 220);
-            boom(0.5, 0.2, 1100);
-            gain(300, ufo.x, ufo.y);
-            ufo = null;
+            breakUfo();
         } else {
             continue;
         }
@@ -251,13 +293,11 @@ function step(delta) {
         wrap(p);
         p.left -= delta;
         if (ship && apart(p, ship) < 27) {
-            if (p.kind === 'escudo') ship.shield = 1;
-            else ship.triple = 10;
+            pickups.splice(i, 1);
+            takePickup(p.kind);
             pop(PICKUPS[p.kind].text, p.x, p.y - 16, PICKUPS[p.kind].color);
             tune([523, 784], 0.07);
-            p.left = 0;
-        }
-        if (p.left <= 0) pickups.splice(i, 1);
+        } else if (p.left <= 0) pickups.splice(i, 1);
     }
     if (!rocks.length) {
         nextWave += delta;
@@ -405,6 +445,33 @@ function drawPickup(p) {
         ctx.quadraticCurveTo(-7, 5, -7, -5);
         ctx.closePath();
         ctx.fill();
+    } else if (p.kind === 'rapido') {
+        ctx.moveTo(2, -9);
+        ctx.lineTo(-6, 2);
+        ctx.lineTo(-1, 2);
+        ctx.lineTo(-2, 9);
+        ctx.lineTo(6, -2);
+        ctx.lineTo(1, -2);
+        ctx.closePath();
+        ctx.fill();
+    } else if (p.kind === 'lento') {
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.moveTo(0, -4);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(3, 2);
+        ctx.stroke();
+    } else if (p.kind === 'bomba') {
+        ctx.arc(-1, 2, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(3, -3);
+        ctx.quadraticCurveTo(5, -8, 8, -7);
+        ctx.stroke();
+    } else if (p.kind === 'vida') {
+        ctx.moveTo(0, 8);
+        ctx.bezierCurveTo(-13, -1, -6, -10, 0, -4);
+        ctx.bezierCurveTo(6, -10, 13, -1, 0, 8);
+        ctx.fill();
     } else {
         for (const turn of [-0.5, 0, 0.5]) {
             ctx.moveTo(Math.sin(turn) * 3, 6 - Math.cos(turn) * 3);
@@ -440,6 +507,15 @@ function draw() {
         ctx.scale(0.75, 0.75);
         drawHull();
     });
+    // Lo que le queda a cada mejora.
+    const active = [['triple', ship?.triple, 12], ['rapido', ship?.rapid, 12], ['lento', slow, 8]].filter(([, left]) => left > 0);
+    active.forEach(([kind, left, total], i) => {
+        const y = 70 + i * 24;
+        ctx.fillStyle = PICKUPS[kind].color;
+        ctx.font = 'bold 13px Arial';
+        ctx.fillText(PICKUPS[kind].text, 16, y);
+        ctx.fillRect(16, y + 5, 100 * left / total, 4);
+    });
 }
 
 startArcade({
@@ -453,7 +529,8 @@ startArcade({
         enemyShots = [];
         pickups = [];
         ufo = null;
-        ufoWait = 20;
+        ufoWait = 15;
+        slow = 0;
         nextWave = 0;
         nextLife = 5000;
         newShip();

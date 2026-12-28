@@ -23,7 +23,7 @@ const GAMES = {
     },
     asteroids: {
         title: 'Asteroids',
-        description: 'Rompe las rocas en trozos cada vez más pequeños y vigila el platillo. Recoge escudos y el disparo triple.',
+        description: 'Rompe las rocas en trozos cada vez más pequeños y vigila el platillo. Al romperlas sueltan mejoras: escudo, disparo triple o rápido, rocas lentas, bombas y vidas.',
         arcade: true,
     },
 };
@@ -58,7 +58,7 @@ function loadGame(gameKey) {
     ponerMandos(gameKey);
 
     const script = document.createElement('script');
-    script.src = `js/${gameKey}.js?v=7`;
+    script.src = `js/${gameKey}.js?v=8`;
     script.onload = () => {
         console.log(`${gameKey} cargado correctamente.`);
     };
